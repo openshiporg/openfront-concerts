@@ -129,7 +129,9 @@ async function ensureBilling(tx: any, eventId: string, artistId: string, billing
 
 export const draftOffer = editor('draftOffer', 'canManageDeals', async (tx, { input, data, eventId, audit }) => {
   const event = await tx.event.findUnique({ where: { id: eventId } });
-  if (!event || ['completed', 'settling', 'settled', 'cancelled'].includes(event.status)) throw new Error('Offers can be drafted until the show is over');
+  // A deal agreed but not recorded before the show can still be entered afterwards, until the settlement is signed.
+  if (!event || ['settled', 'cancelled'].includes(event.status)) throw new Error(`Offers cannot be drafted for a ${event?.status || 'missing'} event`);
+  if (await tx.settlement.count({ where: { eventId, status: { in: FROZEN_SETTLEMENT } } })) throw new Error('Settlement is signed; correct it with an approved adjustment');
   const artist = input.artistId ? await tx.artist.findUnique({ where: { id: input.artistId } }) : null;
   if (!artist) throw new Error('Artist required');
   if (await tx.offer.count({ where: { eventId, artistId: artist.id, status: { in: LIVE_OFFER } } })) throw new Error(`${artist.name} already has a live offer for this event; revise it instead`);

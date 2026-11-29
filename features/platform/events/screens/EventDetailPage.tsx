@@ -43,6 +43,7 @@ export async function EventDetailPage({ params, searchParams }: { params: Promis
   const deposits = e.settlement_event.flatMap((s: any) => s.artistPayment_settlement).filter((p: any) => p.kind === 'deposit');
   const depositPaid = deposits.filter((p: any) => p.status === 'paid').reduce((n: number, p: any) => n + p.amountCents, 0);
   const liveDeal = e.offer_event.filter((o: any) => ['accepted', 'contracted'].includes(o.status));
+  const dealReady = e.offer_event.some((o: any) => ['accepted', 'contracted', 'settled'].includes(o.status));
   const depositAgreed = liveDeal.reduce((n: number, o: any) => n + (o.acceptedTerms?.depositCents || 0), 0);
   const merch = e.merchSales_event[0];
   const totals = e.eventExpense_event.reduce((t: any, x: any) => ({ budget: t.budget + x.budgetCents, actual: t.actual + x.actualCents, capped: t.capped + (x.isCapped ? x.actualCents : 0) }), { budget: 0, actual: 0, capped: 0 });
@@ -61,7 +62,7 @@ export async function EventDetailPage({ params, searchParams }: { params: Promis
         <Stat name="Doors" value={when(e.doorsAt, e.venue?.timezone)} /><Stat name="Curfew" value={when(e.curfewAt, e.venue?.timezone)} /><Stat name="Age" value={label(e.ageRestriction)} /><Stat name="Chart" value={e.seatingChart ? `${e.seatingChart.name} v${e.seatingChart.version}` : ''} /></div>}
       {tab === 'billing' && <div className="space-y-4">
         <Rows empty="No billing.">{e.eventArtist_event.map((a: any) => <Row key={a.id} title={a.artist.name} meta={`${label(a.billing)} · ${a.setMinutes || 0} min`} right={`#${a.position}`} />)}</Rows>
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-medium">Offers</h2>{can.canManageDeals && !['completed', 'settling', 'settled', 'cancelled'].includes(e.status) ? <OfferEditor eventId={e.id} artists={artists} /> : null}</div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-medium">Offers</h2>{can.canManageDeals && !frozen && !['settled', 'cancelled'].includes(e.status) ? <OfferEditor eventId={e.id} artists={artists} /> : null}</div>
         <Rows empty="No offers.">{e.offer_event.map((o: any) => <Row key={o.id} title={`${o.artist?.name} · v${o.version}`} status={o.status} meta={<div className="space-y-2"><div>{label(o.dealType)} · guarantee {money(o.guaranteeCents)}{o.percentageBps ? ` · ${o.percentageBps / 100}%` : ''} · cap {money(o.expenseCapCents)} · deposit {money(o.depositCents)}</div>
           <div className="flex flex-wrap items-start gap-2">{can.canManageDeals ? <OfferActions offerId={o.id} status={o.status} /> : null}{can.canManageDeals && ['draft', 'sent', 'accepted', 'declined'].includes(o.status) && !frozen ? <OfferEditor offer={o} /> : null}</div></div>} />)}</Rows>
       </div>}
@@ -88,7 +89,8 @@ export async function EventDetailPage({ params, searchParams }: { params: Promis
         <p className="text-sm text-muted-foreground">{money(depositPaid)} paid of {money(depositAgreed)} agreed.</p>
         <Rows empty="No deposits recorded.">{deposits.map((p: any) => <Row key={p.id} title={`${({ wire: 'Wire', ach: 'ACH', check: 'Check', cash: 'Cash' } as Record<string, string>)[p.method] || label(p.method)} ${p.reference}`} status={p.status} right={money(p.amountCents)} />)}</Rows>
       </div>}
-      {tab === 'settlement' && can.canManageSettlements && ['completed', 'settling'].includes(e.status) && !frozen ? <ActionButton command="computeSettlement" variant="default" input={{ eventId: e.id }}>{e.settlement_event.length ? 'Recompute settlement' : 'Compute settlement'}</ActionButton> : null}
+      {tab === 'settlement' && can.canManageSettlements && ['completed', 'settling'].includes(e.status) && !frozen && !dealReady ? <p className="rounded-lg border p-4 text-sm">This show has no accepted artist deal, so there is nothing to settle against. <Link href={`${base}?tab=billing`} className="underline underline-offset-4">Record the deal on the Billing tab</Link>, mark it accepted, then compute the settlement.</p> : null}
+      {tab === 'settlement' && can.canManageSettlements && ['completed', 'settling'].includes(e.status) && !frozen && dealReady ? <ActionButton command="computeSettlement" variant="default" input={{ eventId: e.id }}>{e.settlement_event.length ? 'Recompute settlement' : 'Compute settlement'}</ActionButton> : null}
       {tab === 'settlement' && <Rows empty={can.canManageSettlements ? 'No settlement yet.' : 'Settlements are visible to settlement managers.'}>{e.settlement_event.map((s: any) => <Row key={s.id} href={`/dashboard/platform/settlements/${s.id}`} title={`Version ${s.version}`} status={s.status} right={<>{money(s.artistTotalCents)} artist · {money(s.balanceDueArtistCents)} due</>} />)}</Rows>}
     </Page>
   );
