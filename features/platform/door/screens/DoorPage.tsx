@@ -27,7 +27,7 @@ export async function DoorPage({ searchParams }: { searchParams: Promise<{ event
     <Page title="Door scan">
       {current && detail ? <section className="space-y-3"><h2 className="text-base font-semibold">{current.title} <span className="font-normal text-muted-foreground">· {when(current.showAt)}</span></h2>
         <div className="grid grid-cols-3 gap-3"><Stat name="Admitted" value={detail.admitted} /><Stat name="Tickets" value={detail.total} /><Stat name="Capacity" value={detail.event?.venue?.capacity ?? ''} /></div>
-        {['doors', 'in_progress'].includes(current.status) ? <ScanConsole eventId={current.id} /> : <p className="text-sm text-muted-foreground">Scanning opens when the event is at doors.</p>}
+        {['doors', 'in_progress'].includes(current.status) ? <ScanConsole eventId={current.id} /> : <p className="text-sm text-muted-foreground">{current.status === 'completed' ? 'This show is over. Scanning is closed.' : 'Scanning opens when the event is at doors.'}</p>}
         <h3 className="pt-2 text-sm font-medium">Latest scans</h3>
         <Rows empty="No scans yet.">{detail.scans.map((s: any) => <Row key={s.id} title={s.ticket?.ticketCode} status={['admitted', 'reentry'].includes(s.result) ? 'confirmed' : 'void'} meta={`${s.gate} · ${s.result.replace(/_/g, ' ')}`} right={when(s.at)} />)}</Rows></section> : null}
       <section className="space-y-2"><h2 className="text-sm font-medium">{current ? 'Other events' : 'Events'}</h2>

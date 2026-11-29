@@ -62,7 +62,7 @@ export async function BoxOfficePage({ searchParams }: { searchParams: Promise<{ 
             right={<>{o.ticket_order.length} {o.ticket_order.length === 1 ? 'ticket' : 'tickets'} · {money(o.totalCents)}{o.refundedCents ? ` · refunded ${money(o.refundedCents)}` : ''}</>} />;
         })}
       </Rows>
-      <p className="text-sm text-muted-foreground">{q ? 'Matching orders' : 'Most recent orders'}: showing {orders.length}.{hasMore ? <> <Link className="underline" href={`/dashboard/platform/box-office?${q ? `q=${encodeURIComponent(q)}&` : ''}take=${take + 20}`}>Load 20 more</Link></> : null}</p>
+      <p className="text-sm text-muted-foreground">{q ? 'Matching orders' : 'Most recent orders'}: showing {orders.length}.{hasMore ? <> <Link className="inline-flex min-h-11 items-center underline sm:min-h-0" href={`/dashboard/platform/box-office?${q ? `q=${encodeURIComponent(q)}&` : ''}take=${take + 20}`}>Load 20 more</Link></> : null}</p>
     </Page>
   );
 }
