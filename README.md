@@ -8,6 +8,19 @@ Openfront Concerts is a self-hostable ticketing, artist-deal and settlement appl
 
 **Documentation:** [docs.openship.org/docs/openfront/concerts](https://docs.openship.org/docs/openfront/concerts)
 
+## Demo
+
+| | |
+|---|---|
+| **Storefront** | [concerts.openship.org](https://concerts.openship.org) |
+| **Dashboard** | [concerts.openship.org/dashboard](https://concerts.openship.org/dashboard) |
+| **User** | `lantern@openship.org` |
+| **Password** | `y95PrXA8jfNzLqgIelsR` |
+
+[Learn more →](https://openship.org/products/openfront-concerts)
+
+[Documentation →](https://docs.openship.org/docs/openfront/concerts/)
+
 ## Live
 
 Lantern Live
