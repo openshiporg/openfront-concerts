@@ -23,13 +23,13 @@ export function SignInForm({ next }: { next?: string }) {
   );
 }
 
-export function SignUpForm({ next }: { next?: string }) {
+export function SignUpForm({ next, email }: { next?: string; email?: string }) {
   const [state, action, busy] = useActionState(customerSignUp, null);
   return (
     <form action={action} className="max-w-sm space-y-4">
       <input type="hidden" name="next" value={next || ''} />
       <div><label htmlFor="su-name" className={label}>Full name</label><input id="su-name" name="name" required autoComplete="name" defaultValue={state?.name} className={input} /></div>
-      <div><label htmlFor="su-email" className={label}>Email</label><input id="su-email" name="email" type="email" required autoComplete="email" defaultValue={state?.email} className={input} />
+      <div><label htmlFor="su-email" className={label}>Email</label><input id="su-email" name="email" type="email" required autoComplete="email" defaultValue={state?.email || email} className={input} />
         <p className="mt-1.5 text-sm text-black/60">Use the email you buy tickets with. Tickets you already bought with it show up once you confirm it.</p></div>
       <div><label htmlFor="su-password" className={label}>Password</label><input id="su-password" name="password" type="password" required minLength={8} autoComplete="new-password" className={input} />
         <p className="mt-1.5 text-sm text-black/60">At least 8 characters.</p></div>

@@ -29,11 +29,11 @@ export async function AccountPage({ welcome }: { welcome?: boolean }) {
       </li>); })}</ul>
   );
   return (
-    <main className="max-w-2xl">
+    <main>
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">My tickets</h1>
       <p className="mt-2 text-black/70">Signed in as {me.name} · {me.email}</p>
       {welcome ? <p role="status" className="mt-4 border-l-2 border-black pl-3">Your account is ready.{me.emailVerifiedAt ? '' : ' We emailed you a link to confirm your address.'}</p> : null}
-      {!me.emailVerifiedAt ? <section className="mt-6 rounded-lg border border-black/15 bg-white p-4">
+      {!me.emailVerifiedAt ? <section className="mt-6 rounded-2xl border border-black/10 bg-white p-4">
         <h2 className="font-semibold">Confirm your email</h2>
         <p className="mt-1 text-sm text-black/70">Open the link we sent to {me.email}. Tickets you bought with this address as a guest then show up here.</p>
         <div className="mt-3"><ConfirmEmailButton /></div>

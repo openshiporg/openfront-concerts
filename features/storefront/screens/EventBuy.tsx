@@ -124,7 +124,7 @@ export function EventBuy({ eventId, status, buyer }: { eventId: string; status: 
                 </div>
               </div>
             </div>); })}
-          <div className="sticky bottom-0 -mx-5 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 bg-[#f2f2f2] px-5 py-3 md:-mx-8 md:px-8">
+          <div className="sticky bottom-0 -mx-5 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 bg-[#f7f7f7] px-5 py-3 md:-mx-8 md:px-8">
             <p className="text-sm">{pickedSeats.length ? <><span className="font-semibold">{pickedSeats.map((s) => s.seat.label).join(', ')}</span>{pickedLevel ? ` · ${usd(priceOf(pickedLevel) * pickedSeats.length, pickedLevel.currencyCode)} before fees` : ''}</> : 'No seats chosen yet.'}</p>
             <button type="button" disabled={busy || !picked.length} onClick={holdSeats} className={btn}>{busy ? 'Holding…' : picked.length ? `Continue with ${picked.length} ${picked.length === 1 ? 'seat' : 'seats'}` : 'Continue'}</button>
           </div>

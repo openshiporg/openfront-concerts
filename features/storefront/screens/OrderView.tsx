@@ -37,7 +37,7 @@ export function OrderView({ orderId, signedLink }: { orderId: string; signedLink
   const tickets = order.tickets || [];
   const money: [string, number | undefined, boolean?][] = [['Tickets', order.subtotalCents], ['Discount', order.discountCents ? -order.discountCents : 0, true], ['Service fees', order.serviceFeesCents], ['Facility fees', order.facilityFeesCents], ['Tax', order.taxCents, true]];
   return (
-    <main className="max-w-2xl">
+    <main>
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{HEADING[order.status] || 'Your order'}</h1>
       <p className="mt-2 text-black/70">Order <span className="font-semibold text-black" data-testid="order-code">{order.orderNumber}</span>{order.status && !['paid'].includes(order.status) ? ` · ${words(order.status)}` : ''}</p>
       {order.status === 'cancelled' && !tickets.length ? <p className="mt-4">Your hold ran out before the payment finished, so no tickets were issued. The payment is refunded to your card.</p> : null}

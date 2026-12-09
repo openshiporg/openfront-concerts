@@ -9,9 +9,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ u
   const ok = r?.success && r.data?.confirmCustomerEmail?.confirmed;
   const orders = ok ? r.data.confirmCustomerEmail.orders : 0;
   return (
-    <main className="max-w-md">
+    <main>
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{ok ? 'Email confirmed' : 'This link did not work'}</h1>
-      <p className="mt-2 text-black/70">{ok ? (orders ? `${orders === 1 ? 'One order' : `${orders} orders`} bought with this address now show in your account.` : 'Tickets you buy with this address show in your account.') : 'The link is not valid or has expired. Sign in and send a new one from your account.'}</p>
+      <p className="mt-2 max-w-md text-black/70">{ok ? (orders ? `${orders === 1 ? 'One order' : `${orders} orders`} bought with this address now show in your account.` : 'Tickets you buy with this address show in your account.') : 'The link is not valid or has expired. Sign in and send a new one from your account.'}</p>
       <Link href="/account" className={`${btn} mt-6`}>{ok ? 'See my tickets' : 'Go to my account'}</Link>
     </main>
   );

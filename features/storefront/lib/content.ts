@@ -3,7 +3,7 @@ import { keystoneContext } from '@/features/keystone/context';
 export type Show = {
   id: string; title: string; status: string; showAt: string; doorsAt: string; ageRestriction: string; description: string;
   photo: string | null;
-  venue: { id: string; name: string; city: string; address: string; timezone: string } | null;
+  venue: { id: string; name: string; city: string; address: string; timezone: string; capacity: number } | null;
   artists: { name: string; genre: string; billing: string }[];
   fromCents: number | null; currencyCode: string;
 };
@@ -28,7 +28,7 @@ const toShow = (r: any): Show => {
   return {
     id: r.id, title: r.title, status: r.status, showAt: r.showAt, doorsAt: r.doorsAt, ageRestriction: r.ageRestriction, description: r.description || '',
     photo: r.photo?.url || r.image || null,
-    venue: r.venue ? { id: r.venue.id, name: r.venue.name, city: r.venue.city || '', address: r.venue.address || '', timezone: r.venue.timezone || '' } : null,
+    venue: r.venue ? { id: r.venue.id, name: r.venue.name, city: r.venue.city || '', address: r.venue.address || '', timezone: r.venue.timezone || '', capacity: r.venue.capacity || 0 } : null,
     artists: (r.eventArtist_event || []).filter((a: any) => a.artist?.name).map((a: any) => ({ name: a.artist.name, genre: a.artist.genreTags || '', billing: a.billing || '' })),
     fromCents: prices.length ? Math.min(...prices) : null, currencyCode: r.priceLevel_event?.[0]?.currencyCode || 'USD',
   };
