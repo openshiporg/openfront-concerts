@@ -12,10 +12,13 @@ import { throwKeystonePrismaErrors } from './lib/keystonePrismaErrors';
 
 const databaseURL = process.env.DATABASE_URL || "file:./keystone.db";
 
+// Sign-in cookies are signed with SESSION_SECRET. Production refuses to start without a real one (no public fallback).
+const sessionSecret = process.env.SESSION_SECRET || "";
+if (process.env.NODE_ENV === "production" && sessionSecret.length < 32) throw new Error("SESSION_SECRET of at least 32 characters is required in production.");
+
 const sessionConfig = {
   maxAge: 60 * 60 * 24 * 360, // How long they stay signed in?
-  secret:
-    process.env.SESSION_SECRET || "this secret should only be used in testing",
+  secret: sessionSecret || "dev-only-session-secret-not-for-production-use",
 };
 
 const {
