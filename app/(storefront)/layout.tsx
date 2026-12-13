@@ -31,7 +31,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
   return (
     <div className="min-h-screen bg-[#f2f2f2] text-[#141414] [color-scheme:light] [font-variant-numeric:tabular-nums]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-3">Skip to content</a>
-      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-4 px-3 py-3 md:py-4">
+      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-4 px-3 py-3 md:py-4 has-[main[data-bill]]:max-w-6xl has-[main[data-bill]]:font-sans max-md:[&:has(main[data-bill])>header]:h-14">
         <header className={`${shell} flex h-[4.5rem] items-center justify-between gap-x-6 pl-5 pr-4 md:pl-7`}>
           <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"><StoreLogoMark withName /></Link>
           <SiteMenu items={items} account={account} storeName={store.name} />
