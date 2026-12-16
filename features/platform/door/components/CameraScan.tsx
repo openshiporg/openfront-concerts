@@ -45,23 +45,31 @@ export function CameraScan({ onCode, busy }: { onCode: (code: string) => void; b
     (async () => {
       try {
         const detect = await makeDetector();
+        if (stopped) return;
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        if (stopped || !video.current) return;
+        if (stopped || !video.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         video.current.srcObject = stream; await video.current.play();
         const tick = async () => {
           if (stopped || !video.current) return;
           try {
-            if (!paused.current) for (const raw of await detect(video.current)) {
+            const codes = paused.current ? [] : await detect(video.current);
+            if (stopped) return;
+            if (!paused.current) for (const raw of codes) {
               const v = raw.trim(); const now = Date.now();
               if (!v) continue;
               const seen = (recent.get(v) || 0) > now; recent.set(v, now + 4000);
               if (!seen) handler.current(v);
             }
           } catch { /* a frame that cannot be read is skipped */ }
-          timer = setTimeout(tick, 250);
+          if (!stopped) timer = setTimeout(tick, 250);
         };
         void tick();
-      } catch (e: any) { setError(e?.name === 'NotAllowedError' ? 'Camera access was refused. Allow the camera for this site, or type the code.' : 'The camera could not be started. Type the code instead.'); setOn(false); }
+      } catch (e: any) {
+        if (stopped) return;
+        setError(e?.name === 'NotAllowedError' ? 'Camera access was refused. Allow the camera for this site, or type the code.' : 'The camera could not be started. Type the code instead.'); setOn(false); }
     })();
     return () => { stopped = true; if (timer) clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };
   }, [on]);
