@@ -37,7 +37,10 @@ const toShow = (r: any): Show => {
 /** Every listed show, soonest first, and the venues they are in. Server only, fixed fields. */
 export async function listedShows(): Promise<{ shows: Show[]; venues: PublicVenue[] }> {
   try {
-    const rows = (await keystoneContext.sudo().query.Event.findMany({ where: { status: { in: LISTED }, ...upcoming() }, orderBy: [{ showAt: 'asc' }], take: 100, query: QUERY })) as readonly any[];
+    const results = (await keystoneContext.sudo().query.Event.findMany({ where: { status: { in: LISTED }, ...upcoming() }, orderBy: [{ showAt: 'asc' }], take: 100, query: QUERY })) as readonly any[];
+    // A show can start while the query is in flight. Use one fresh cutoff for both lists.
+    const receivedAt = Date.now();
+    const rows = results.filter(row => row.showAt === null || new Date(row.showAt).getTime() > receivedAt);
     const venues = new Map<string, PublicVenue>();
     for (const r of rows) {
       if (!r.venue) continue;
