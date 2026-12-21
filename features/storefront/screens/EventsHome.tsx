@@ -10,7 +10,7 @@ import { canBuy, saleLine, showLinkName, ShowPoster } from '../components/ShowPo
 const eyebrow = 'text-[11px] font-semibold uppercase tracking-[0.2em] text-black/60';
 const directions = (v: PublicVenue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v.name, v.address, v.city].filter(Boolean).join(', '))}`;
 
-export function EventsHome({ shows, venues, storeName, signedIn }: { shows: Show[]; venues: PublicVenue[]; storeName: string; signedIn?: boolean }) {
+export function EventsHome({ shows, venues, directoryUnavailable, storeName, signedIn }: { shows: Show[]; venues: PublicVenue[]; directoryUnavailable?: boolean; storeName: string; signedIn?: boolean }) {
   const next = shows.find(canBuy) || shows[0];
   return (
     <main data-cards data-bill className="space-y-6">
@@ -20,7 +20,7 @@ export function EventsHome({ shows, venues, storeName, signedIn }: { shows: Show
           <h2 className="text-2xl font-bold tracking-tight md:text-4xl">Upcoming shows</h2>
           <Link href="/lookup" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline underline-offset-4">Find my order <ArrowRight className="size-4" aria-hidden /></Link>
         </header>
-        {!shows.length ? <p className="mt-3 text-black/70">No shows are listed right now.</p> : null}
+        {!directoryUnavailable && !shows.length ? <p className="mt-3 text-black/70">No shows are listed right now.</p> : null}
         <ul className="divide-y divide-black/15 border-y border-black/20">
           {shows.map((s) => {
             const tz = s.venue?.timezone;
@@ -48,6 +48,14 @@ export function EventsHome({ shows, venues, storeName, signedIn }: { shows: Show
         {shows.length ? <p className="mt-4 text-sm text-black/70">Tickets by email · Scan in at the door</p> : null}
       </section>
 
+      {directoryUnavailable ? (
+        <section id="venues" className={`${card} scroll-mt-4`}>
+          <h2 className="text-2xl font-semibold tracking-tight">Shows and venues unavailable</h2>
+          <form action="/#venues" method="get" className="mt-4">
+            <button type="submit" className={btnQuiet}>Try again</button>
+          </form>
+        </section>
+      ) : null}
       {venues.length === 1 ? venues.map((v) => (
         <section key={v.id} id="venues" className={`${card} grid scroll-mt-4 items-center gap-6 ${v.photo ? 'sm:grid-cols-[5fr_6fr]' : ''} sm:gap-8`}>
           {v.photo ? <Photo src={v.photo} alt={v.name} className="aspect-[4/3] sm:aspect-[9/10]" /> : null}
