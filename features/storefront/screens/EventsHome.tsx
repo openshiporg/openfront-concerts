@@ -5,7 +5,7 @@ import { billLine, genreOf } from '../lib/content';
 import { clock, dayParts } from '../lib/format';
 import { btn, btnQuiet, card, input } from '../lib/ui';
 import { Photo } from '../components/Photo';
-import { canBuy, saleLine, ShowPoster } from '../components/ShowPoster';
+import { canBuy, saleLine, showLinkName, ShowPoster } from '../components/ShowPoster';
 
 const eyebrow = 'text-[11px] font-semibold uppercase tracking-[0.2em] text-black/60';
 const directions = (v: PublicVenue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v.name, v.address, v.city].filter(Boolean).join(', '))}`;
@@ -26,6 +26,7 @@ export function EventsHome({ shows, venues, storeName, signedIn }: { shows: Show
             const tz = s.venue?.timezone;
             const date = s.showAt && dayParts(s.showAt, tz);
             const bill = billLine(s);
+            const linkName = showLinkName(s);
             const action = canBuy(s) ? 'Tickets' : 'Details';
             return (
               <li key={s.id} className="grid grid-cols-[3rem_minmax(0,1fr)_6rem] items-center gap-x-3 gap-y-2 py-4 md:grid-cols-[4rem_5rem_minmax(0,1fr)_auto_auto] md:gap-x-6 md:py-5">
@@ -34,12 +35,12 @@ export function EventsHome({ shows, venues, storeName, signedIn }: { shows: Show
                 </div>
                 <div className="hidden md:block">{s.photo ? <Link href={'/events/' + s.id} tabIndex={-1} aria-hidden><Photo src={s.photo} alt="" className="aspect-square" /></Link> : null}</div>
                 <div className="col-span-2 border-l border-black/15 pl-3 [overflow-wrap:anywhere] md:col-span-1 md:pl-6">
-                  <h3 className="text-lg font-bold leading-tight tracking-tight md:text-2xl"><Link href={'/events/' + s.id} className="hover:underline underline-offset-4">{s.title}</Link></h3>
+                  <h3 className="text-lg font-bold leading-tight tracking-tight md:text-2xl"><Link href={'/events/' + s.id} aria-label={linkName} className="hover:underline underline-offset-4">{s.title}</Link></h3>
                   {bill ? <p className="text-sm">{bill}</p> : null}
                   <p className="mt-1 text-sm text-black/75">{[date && date.weekday + ' ' + clock(s.showAt, tz), s.venue?.name, genreOf(s)].filter(Boolean).join(' · ')}</p>
                 </div>
                 <p className="col-span-2 text-sm font-medium md:col-span-1 md:whitespace-nowrap md:text-right">{saleLine(s)}</p>
-                <Link href={'/events/' + s.id} aria-label={action + ': ' + s.title} className={canBuy(s) ? btn : btnQuiet}>{action}</Link>
+                <Link href={'/events/' + s.id} aria-label={action + ': ' + linkName} className={canBuy(s) ? btn : btnQuiet}>{action}</Link>
               </li>
             );
           })}

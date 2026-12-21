@@ -14,6 +14,16 @@ export const saleLine = (s: Show) => [
   s.fromCents != null && s.status !== 'postponed' ? 'From ' + usd(s.fromCents, s.currencyCode) : '',
 ].filter(Boolean).join(' · ');
 
+// A links list has no surrounding bill, venue or date to distinguish repeat performances.
+export function showLinkName(s: Show) {
+  const tz = s.venue?.timezone;
+  const leads = s.artists.filter(a => a.billing === 'headliner' || a.billing === 'co_headliner');
+  const artists = (leads.length ? leads : s.artists.slice(0, 1)).map(a => a.name.trim())
+    .filter(name => name && name.toLowerCase() !== s.title.trim().toLowerCase());
+  const when = s.showAt ? day(s.showAt, tz) + ' ' + clock(s.showAt, tz) : '';
+  return [s.title, ...new Set(artists), when, s.venue?.name].filter(Boolean).join(', ');
+}
+
 export function ShowPoster({ show: s, featured = false }: { show: Show; featured?: boolean }) {
   const tz = s.venue?.timezone;
   const venue = [s.venue?.name, !featured && s.venue?.address, s.venue?.city].filter(Boolean).join(', ');
@@ -37,7 +47,7 @@ export function ShowPoster({ show: s, featured = false }: { show: Show; featured
           <p className="mt-1 text-sm leading-6 text-white/90">{[s.doorsAt && 'Doors ' + clock(s.doorsAt, tz), ages(s.ageRestriction), genreOf(s)].filter(Boolean).join(' · ')}</p>
           {featured ? (
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link href={'/events/' + s.id} className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#d5ff68] px-6 font-semibold text-[#181524] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <Link href={'/events/' + s.id} aria-label={(canBuy(s) ? 'Get tickets: ' : 'See details: ') + showLinkName(s)} className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#d5ff68] px-6 font-semibold text-[#181524] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 {canBuy(s) ? 'Get tickets' : 'See details'} <ArrowRight aria-hidden className="size-4" />
               </Link>
               <span className="text-sm font-semibold">{saleLine(s)}</span>
