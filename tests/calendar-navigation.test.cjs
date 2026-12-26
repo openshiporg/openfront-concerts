@@ -162,3 +162,34 @@ test('undated holds stay visible, empty views say which is empty, and viewers ge
   assert.deepEqual(viewer.ids, ['next']);
   assert.doesNotMatch(viewer.html, /actions:|Place hold/);
 });
+
+/** The status and the line under each hold's title. */
+const lines = (html) => Object.fromEntries([...html.matchAll(/Act ([\w-]+)\.<\/span>(.*?)(?=<i>|Act |$)/gs)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, '|').split('|').map((part) => part.trim()).filter(Boolean).slice(0, 2)]));
+
+test('a closed hold does not say it is still going to expire', async (t) => {
+  const { html } = await calendar(t, [
+    hold('released', on(1), { status: 'released' }),
+    hold('lapsed-then-released', on(2), { status: 'released', expiresAt: '2026-12-01T00:00:00.000Z' }),
+    hold('confirmed', on(3), { status: 'confirmed' }),
+  ])();
+  assert.deepEqual(lines(html), {
+    released: ['released', 'Was due to expire Jun 1, 2027'],
+    'lapsed-then-released': ['released', 'Was due to expire Dec 1, 2026'],
+    confirmed: ['confirmed', 'Was due to expire Jun 1, 2027'],
+  });
+});
+
+test('live, lapsed and confirmed-show holds read as before, and a missing expiry leaves no unfinished label', async (t) => {
+  const { html } = await calendar(t, [
+    hold('held', on(1)), hold('challenged', on(2), { status: 'challenged' }),
+    hold('lapsed', on(3), { expiresAt: '2026-12-01T00:00:00.000Z' }),
+    hold('show', on(4), { status: 'confirmed', event: { id: 'e1', title: 'Winter Gala' } }),
+    hold('undated-expiry', on(5), { status: 'released', expiresAt: null, venue: venue({ name: 'Side Room' }) }),
+  ])();
+  const shown = lines(html);
+  assert.deepEqual(shown.held, ['held', 'Expires Jun 1, 2027']);
+  assert.deepEqual(shown.challenged, ['challenged', 'Expires Jun 1, 2027']);
+  assert.deepEqual(shown.lapsed, ['expired', 'Expired Dec 1, 2026']);
+  assert.deepEqual(shown.show, ['confirmed', 'Winter Gala']);
+  assert.deepEqual(shown['undated-expiry'], ['released']);
+});

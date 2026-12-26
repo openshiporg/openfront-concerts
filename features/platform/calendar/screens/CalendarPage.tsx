@@ -49,7 +49,7 @@ export async function CalendarPage({ searchParams }: { searchParams: Promise<{ v
       <FilterTabs base={BASE} param="view" current={past ? 'past' : ''} options={[{ value: '', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} />
       {[...groups.entries()].map(([key, holds]) => (
         <section key={key} className="space-y-2"><h2 className="text-sm font-medium">{key}</h2>
-          <Rows>{holds.map((h) => { const lapsed = ['held', 'challenged'].includes(h.status) && h.expiresAt && new Date(h.expiresAt) <= now; return <Row key={h.id} title={`${ordinal(h.rank)} hold: ${h.artist?.name || 'Open'}`} status={lapsed ? 'expired' : h.status} meta={h.event ? h.event.title : `${lapsed ? 'Expired' : 'Expires'} ${day(h.expiresAt)}`} right={h.event || !can.canManageEvents ? null : <HoldActions holdId={h.id} status={h.status} lapsed={Boolean(lapsed)} charts={chartsFor(h.venue?.id)} artist={h.artist?.name} />} />; })}</Rows>
+          <Rows>{holds.map((h) => { const live = ['held', 'challenged'].includes(h.status); const lapsed = live && h.expiresAt && new Date(h.expiresAt) <= now; return <Row key={h.id} title={`${ordinal(h.rank)} hold: ${h.artist?.name || 'Open'}`} status={lapsed ? 'expired' : h.status} meta={h.event ? h.event.title : h.expiresAt ? `${lapsed ? 'Expired' : live ? 'Expires' : 'Was due to expire'} ${day(h.expiresAt)}` : null} right={h.event || !can.canManageEvents ? null : <HoldActions holdId={h.id} status={h.status} lapsed={Boolean(lapsed)} charts={chartsFor(h.venue?.id)} artist={h.artist?.name} />} />; })}</Rows>
         </section>
       ))}
       {!groups.size ? <Rows empty={page > 1 ? 'No holds on this page.' : past ? 'No past holds.' : 'No upcoming holds.'}>{[]}</Rows> : null}
