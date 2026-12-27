@@ -55,7 +55,9 @@ Lantern Live
 Events (status tabs; overview, billing, pricing, seating map, orders, expenses, settlement), Calendar and holds, Deals (with a calculator preview), Box office, Door scan, Settlements (worksheet, sign-off), Venues and seating charts, Artists and tours, Orders, Promo codes, Customers, Payment providers, Settings. Onboarding runs from the sidebar card with a full or minimal template.
 
 ### Storefront
-Plain, unstyled pages: upcoming events, event page (general admission quantity or seat grid), hold with timer, Stripe payment, confirmation with order code and ticket codes, order lookup by email and order number, ticket transfer. The storefront uses only the custom GraphQL operations (`eventsOnSale`, `eventAvailability`, `createGaHold`, `createSeatHold`, `startTicketCheckout`, `completeTicketCheckout`, `lookupTicketOrder`, `transferTicket`) with a signed, expiring proof for guests.
+Customers can choose general admission or reserved seats, hold them during Stripe checkout, look up an order by email and order number, and transfer tickets. Guest requests use a signed, expiring proof.
+
+**Payment limitation:** The [checkout handler](features/keystone/mutations/checkout.ts) can mark an order paid and issue tickets when Stripe reports `requires_capture`. That status means the payment is authorized, not captured. Check the captured amount in Stripe before treating those ticket sales as collected revenue.
 
 ### Operator GraphQL
 `placeDateHold`, `challengeHold`, `confirmHold`, `sendOffer`, `acceptOffer`, `publishEvent`, `setProductionHold`, `releaseProductionHold`, `scanTicket`, `recordMerchSales`, `computeSettlement`, `adjustSettlement`, `signSettlement`, `recordArtistPayment`, `postponeEvent`, `cancelEvent`, `refundTicketOrder`.
